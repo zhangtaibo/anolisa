@@ -401,7 +401,7 @@ fn rejected(source: &str, input: &str) -> Result<JsonOutcome, JsonError> {
 }
 
 /// Reports whether every numeric literal in `input` keeps its exact decimal
-/// value and integer/float type across a `serde_json` parse.
+/// value across a `serde_json` parse.
 ///
 /// Syntax is already validated by `serde_json`. Number tokens outside strings
 /// are inspected before any encoding can discard their original spelling.
@@ -438,7 +438,10 @@ pub fn numbers_are_exact(input: &str) -> bool {
                 let Ok(number) = serde_json::from_str::<serde_json::Number>(literal) else {
                     return false;
                 };
-                if !exact::number_matches(&number, literal) {
+                let Some(expected) = exact::decimal_value(literal) else {
+                    return false;
+                };
+                if exact::decimal_value(&number.to_string()).as_ref() != Some(&expected) {
                     return false;
                 }
             }
